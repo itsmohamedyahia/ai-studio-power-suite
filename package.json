@@ -1,0 +1,11 @@
+{
+  "name": "ai-studio-power-suite",
+  "version": "3.2.0",
+  "private": true,
+  "description": "AI Studio & Gemini Power Suite — Tampermonkey userscript and Chrome/Firefox MV3 extensions.",
+  "author": "Mohamed Yahia",
+  "homepage": "https://github.com/itsmohamedyahia",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  }
+}

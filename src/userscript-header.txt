@@ -1,0 +1,30 @@
+// ==UserScript==
+// @name         AI Studio & Gemini Power Suite
+// @namespace    https://github.com/ai-studio-power-suite
+// @version      3.2.0
+// @description  Manage presets (model, thinking level, Grounding / Gemini tools & Chat/Task mode) on Google AI Studio & Gemini, auto-switch Google accounts on restricted links, with multilingual UI (44 languages, LTR & RTL).
+// @author       Mohamed Yahia
+// @homepageURL  https://github.com/itsmohamedyahia
+// @supportURL   https://github.com/itsmohamedyahia
+// @match        https://aistudio.google.com/*
+// @match        https://gemini.google.com/*
+// @run-at       document-start
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM_deleteValue
+// @grant        GM_registerMenuCommand
+// @grant        GM_xmlhttpRequest
+// @grant        unsafeWindow
+// @connect      script.google.com
+// @connect      script.googleusercontent.com
+// @noframes
+// ==/UserScript==
+
+/*
+ * AUTO-UPDATES WHEN HOSTING:
+ * - If you publish on GreasyFork, GreasyFork injects @updateURL / @downloadURL automatically.
+ * - If you host on GitHub, add these lines inside the ==UserScript== header above:
+ *   // @updateURL    https://raw.githubusercontent.com/<YOUR_USER>/<YOUR_REPO>/main/ai-studio-power-suite.user.js
+ *   // @downloadURL  https://raw.githubusercontent.com/<YOUR_USER>/<YOUR_REPO>/main/ai-studio-power-suite.user.js
+ */
+
