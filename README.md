@@ -53,6 +53,8 @@ All settings and saved link mappings stay on your device. Nothing leaves your br
 
 ## For Developers
 
+Built with plain JavaScript (Manifest V3 extensions for Chrome & Firefox + Tampermonkey userscript) and zero-dependency Node.js scripts for building, testing, and publishing.
+
 ### Local Setup & Verification
 - **Load unpacked (Chrome / Edge):** `chrome://extensions` → Developer mode → **Load unpacked** → select `extensions/chrome/`.
 - **Load temporary (Firefox):** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `extensions/firefox/manifest.json`.
