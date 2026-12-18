@@ -20,7 +20,7 @@
     const ACCOUNT_CACHE_MAX = 500;
     const DEFAULT_MODEL_EXCLUDE = ['imagen', 'nanobanana', 'veo', 'lyria'];
 
-    const APP_VERSION = '3.3.1';
+    const APP_VERSION = '3.3.2';
 
     const AUTHOR_INFO = {
         label: 'by Mohamed Yahia',

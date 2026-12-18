@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AI Studio & Gemini Power Suite
 // @namespace    https://github.com/ai-studio-power-suite
-// @version      3.3.1
+// @version      3.3.2
 // @description  Manage presets (model, thinking level, Grounding / Gemini tools & Chat/Task mode) on Google AI Studio & Gemini, auto-switch Google accounts on restricted links, with multilingual UI (44 languages, LTR & RTL).
 // @author       Mohamed Yahia
 // @homepageURL  https://github.com/itsmohamedyahia
@@ -50,7 +50,7 @@
     const ACCOUNT_CACHE_MAX = 500;
     const DEFAULT_MODEL_EXCLUDE = ['imagen', 'nanobanana', 'veo', 'lyria'];
 
-    const APP_VERSION = '3.3.1';
+    const APP_VERSION = '3.3.2';
 
     const AUTHOR_INFO = {
         label: 'by Mohamed Yahia',

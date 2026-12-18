@@ -56,3 +56,9 @@ The in-modal **Feedback** form supports **Suggestion** / **Bug** reports with in
 1. Open [script.google.com](https://script.google.com/) and create a new project using `scripts/apps-script-feedback.gs`.
 2. Deploy as a **Web app** (**Execute as:** `Me`, **Who has access:** `Anyone`) and copy the `/exec` URL.
 3. Paste that URL into `FEEDBACK_CONFIG.endpointUrl` in `src/power-suite-core.js` and run `node scripts/build.mjs`.
+
+## Documentation
+- [System Overview](docs/system_overview.md) — Big-picture architecture and end-to-end flows
+- [Product Behavior Guide](docs/product_behavior_guide.md) — Current feature rules and boundaries
+- [Resolved Issues](docs/issues/resolved/issue-01-popup-ignores-tier-overrides.md) — Bug receipts and regression test links
+- [Decisions & Open Reviews](docs/decisions.md) — Trade-offs, rejected options, and open reviews

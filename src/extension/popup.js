@@ -3,6 +3,7 @@
 
     const extApi = globalThis.browser ?? globalThis.chrome;
     const SETTINGS_KEY = 'asps_settings_v4';
+    const CAP_REGISTRY_KEY = 'asps_cap_registry_v1';
 
     const DEFAULT_AI_PRESET = {
         id: 'preset-1',
@@ -36,12 +37,18 @@
         activePresetId: 'preset-1',
         presets: [DEFAULT_AI_PRESET],
         geminiActivePresetId: 'gpreset-1',
-        geminiPresets: [DEFAULT_GEMINI_PRESET]
+        geminiPresets: [DEFAULT_GEMINI_PRESET],
+        tierOverrides: {
+            aistudio: {},
+            gemini: {}
+        }
     };
 
     const state = {
         activeTab: null,
         tabScope: null,
+        liveCapKey: null,
+        capRegistry: null,
         viewScope: 'aistudio',
         settings: structuredClone(DEFAULT_SETTINGS)
     };
@@ -72,8 +79,48 @@
         return null;
     }
 
+    function getAccountIndexFromUrl(urlStr) {
+        if (!urlStr) return 0;
+        try {
+            const m = new URL(urlStr).pathname.match(/\/u\/(\d+)(?:\/|$)/);
+            return m ? parseInt(m[1], 10) : 0;
+        } catch {
+            return 0;
+        }
+    }
+
+    function getEffectiveCapKey(scope) {
+        if (scope === state.tabScope && state.liveCapKey) {
+            return state.liveCapKey;
+        }
+        const idx = scope === state.tabScope ? getAccountIndexFromUrl(state.activeTab?.url) : 0;
+        return state.capRegistry?.accountCaps?.[`${scope}:u${idx}`] || null;
+    }
+
+    function applyGeminiHeliumMigration(preset) {
+        const next = { ...preset };
+        if (typeof next.chatModelName === 'string' && /\bhydrogen\b/i.test(next.chatModelName)) {
+            next.chatModelName = DEFAULT_GEMINI_PRESET.chatModelName;
+        }
+        if (typeof next.taskModelName === 'string' && /\bhydrogen\b/i.test(next.taskModelName)) {
+            next.taskModelName = DEFAULT_GEMINI_PRESET.taskModelName;
+        }
+        return next;
+    }
+
+    function getEffectivePreset(scope, basePreset) {
+        if (!basePreset) return basePreset;
+        const capKey = getEffectiveCapKey(scope);
+        const override = capKey ? state.settings.tierOverrides?.[scope]?.[capKey]?.[basePreset.id] : null;
+        const merged = override ? { ...basePreset, ...override } : { ...basePreset };
+        return scope === 'gemini' ? applyGeminiHeliumMigration(merged) : merged;
+    }
+
     async function loadSettings() {
-        const res = await extApi.storage.local.get(SETTINGS_KEY);
+        const res = await extApi.storage.local.get([SETTINGS_KEY, CAP_REGISTRY_KEY]);
+        state.capRegistry = res?.[CAP_REGISTRY_KEY] && typeof res[CAP_REGISTRY_KEY] === 'object'
+            ? res[CAP_REGISTRY_KEY]
+            : null;
         const raw = res?.[SETTINGS_KEY];
         if (!raw || typeof raw !== 'object') {
             state.settings = structuredClone(DEFAULT_SETTINGS);
@@ -85,11 +132,16 @@
         const geminiPresets = Array.isArray(raw.geminiPresets) && raw.geminiPresets.length > 0
             ? raw.geminiPresets
             : [DEFAULT_GEMINI_PRESET];
+        const tierOverrides = {
+            aistudio: raw.tierOverrides?.aistudio && typeof raw.tierOverrides.aistudio === 'object' ? raw.tierOverrides.aistudio : {},
+            gemini: raw.tierOverrides?.gemini && typeof raw.tierOverrides.gemini === 'object' ? raw.tierOverrides.gemini : {}
+        };
         state.settings = {
             ...DEFAULT_SETTINGS,
             ...raw,
             presets,
-            geminiPresets
+            geminiPresets,
+            tierOverrides
         };
     }
 
@@ -162,7 +214,7 @@
 
     function render() {
         const scope = state.viewScope;
-        const list = getPresetList(scope);
+        const list = getPresetList(scope).map((p) => getEffectivePreset(scope, p));
         const activeId = getActivePresetId(scope);
         let activeIdx = list.findIndex((p) => p.id === activeId);
         if (activeIdx < 0) activeIdx = 0;
@@ -256,10 +308,11 @@
             const tabs = await extApi.tabs.query({ active: true, currentWindow: true });
             state.activeTab = tabs?.[0] || null;
             state.tabScope = detectScopeFromUrl(state.activeTab?.url);
-            if (!state.tabScope && state.activeTab?.id) {
+            if (state.activeTab?.id) {
                 try {
                     const res = await extApi.tabs.sendMessage(state.activeTab.id, { type: 'ASPS_GET_STATUS' });
                     if (res?.scope) state.tabScope = res.scope;
+                    if (res?.capKey) state.liveCapKey = res.capKey;
                 } catch {
                     // Tab does not run the extension content script
                 }
@@ -271,6 +324,16 @@
 
         await loadSettings();
         render();
+
+        if (extApi.storage?.onChanged?.addListener) {
+            extApi.storage.onChanged.addListener(async (changes, area) => {
+                if (area !== 'local') return;
+                if (changes[SETTINGS_KEY] || changes[CAP_REGISTRY_KEY]) {
+                    await loadSettings();
+                    render();
+                }
+            });
+        }
 
         els.tabAiStudio.addEventListener('click', () => {
             state.viewScope = 'aistudio';
