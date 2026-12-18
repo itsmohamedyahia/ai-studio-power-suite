@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AI Studio & Gemini Power Suite
 // @namespace    https://github.com/ai-studio-power-suite
-// @version      3.3.0
+// @version      3.3.1
 // @description  Manage presets (model, thinking level, Grounding / Gemini tools & Chat/Task mode) on Google AI Studio & Gemini, auto-switch Google accounts on restricted links, with multilingual UI (44 languages, LTR & RTL).
 // @author       Mohamed Yahia
 // @homepageURL  https://github.com/itsmohamedyahia
@@ -50,7 +50,7 @@
     const ACCOUNT_CACHE_MAX = 500;
     const DEFAULT_MODEL_EXCLUDE = ['imagen', 'nanobanana', 'veo', 'lyria'];
 
-    const APP_VERSION = '3.3.0';
+    const APP_VERSION = '3.3.1';
 
     const AUTHOR_INFO = {
         label: 'by Mohamed Yahia',
@@ -149,8 +149,8 @@
     const DEFAULT_AI_PRESET_1 = {
         id: 'preset-1',
         name: 'Preset 1',
-        modelName: 'Gemini 4 Helium',
-        modelId: 'model-carousel-row-models/gemini-4-helium',
+        modelName: 'Gemini Helium',
+        modelId: 'model-carousel-row-models/gemini-helium',
         fallbackModels: [],
         thinkingLevel: 'Low',
         groundingMode: 'off' // 'default' | 'on' | 'off'
@@ -158,9 +158,9 @@
 
     const DEFAULT_GEMINI_MODELS = [
         { modeId: '8c46e95b1a07cecc', label: 'Auto', sublabel: 'Adapts to your needs', shortName: 'Auto', chatOnly: true, locked: false },
-        { modeId: '56fdd199312815e2', label: 'Everyday help', sublabel: '4 Helium', shortName: '4 Helium', chatOnly: false, locked: false },
-        { modeId: 'e6fa609c3fa255c0', label: 'Deeper analysis', sublabel: '4 Neon', shortName: '4 Neon', chatOnly: false, locked: false },
-        { modeId: 'upsell_MODE_CATEGORY_ULTRA', label: 'Code & complex work', sublabel: '4 Carbon', shortName: '4 Carbon', chatOnly: false, locked: true }
+        { modeId: '56fdd199312815e2', label: 'Everyday help', sublabel: 'Helium', shortName: 'Helium', chatOnly: false, locked: false },
+        { modeId: 'e6fa609c3fa255c0', label: 'Deeper analysis', sublabel: 'Neon', shortName: 'Neon', chatOnly: false, locked: false },
+        { modeId: 'upsell_MODE_CATEGORY_ULTRA', label: 'Code & complex work', sublabel: 'Carbon', shortName: 'Carbon', chatOnly: false, locked: true }
     ];
 
     const GEMINI_TOOLS = [
@@ -180,10 +180,10 @@
         id: 'gpreset-1',
         name: 'Preset 1',
         mode: 'chat', // startup mode: 'chat' | 'task'
-        chatModelName: '4 Helium',
+        chatModelName: 'Helium',
         chatModelId: '56fdd199312815e2',
         chatFallbackModels: [],
-        taskModelName: '4 Helium',
+        taskModelName: 'Helium',
         taskModelId: '56fdd199312815e2',
         taskFallbackModels: [],
         thinkingLevel: 'Low',

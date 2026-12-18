@@ -36,7 +36,7 @@ All presets, language choices, and cached account-link mappings stay locally on 
 SUPPORT
 Use the Feedback button inside the settings modal or email reachmyk@gmail.com.
 
-Version 3.3.0 — Replaced default Hydrogen model with Helium (plus automatic migration on Gemini Web and resilient name-first matching), added paid-model access toggle per account, and improved auto-fallback to available free models.
+Version 3.3.1 — Corrected live Helium model ID/name on AI Studio (`gemini-helium` / `Gemini Helium`) and Gemini Web (`56fdd199312815e2` / `Helium`), building on v3.3.0's paid-model access toggle and free-model auto-fallback.
 ```
 
 **Category** `[REQUIRED]`
@@ -103,8 +103,8 @@ Version 3.3.0 — Replaced default Hydrogen model with Helium (plus automatic mi
 - **CWS Item ID:** `lhbcflnkmgccnfcpaiikcadlnibglofa` (`https://chrome.google.com/webstore/detail/lhbcflnkmgccnfcpaiikcadlnibglofa`)
 - **Support / Contact Email:** `reachmyk@gmail.com`
 - **Homepage URL:** `https://github.com/itsmohamedyahia`
-- **Chrome Package:** `dist/ai-studio-power-suite-chrome-v3.3.0.zip`
-- **Firefox Package:** `dist/ai-studio-power-suite-firefox-v3.3.0.zip`
+- **Chrome Package:** `dist/ai-studio-power-suite-chrome-v3.3.1.zip`
+- **Firefox Package:** `dist/ai-studio-power-suite-firefox-v3.3.1.zip`
 - **Firefox Add-on ID:** `ai-studio-power-suite@myahia.dev`
 - **Firefox AMO Listing:** `https://addons.mozilla.org/en-US/firefox/addon/ai-studio-gemini-power-suite/` (Submitted — `Awaiting Review`)
 - **Firefox Source Code Note:** If AMO asks for source code during review, upload a zip of `src/` + `scripts/build.mjs` + `package.json` with build command `node scripts/build.mjs`.
@@ -115,5 +115,6 @@ Version 3.3.0 — Replaced default Hydrogen model with Helium (plus automatic mi
 
 | Version | Date | Changes | Status |
 | :--- | :--- | :--- | :--- |
-| `3.3.0` | 2026-12-18 | Replaced Hydrogen defaults with Helium (Gemini migration + resilient matching), added paid-model access toggle per account, and improved auto-fallback | Ready for upload |
+| `3.3.1` | 2026-12-18 | Verified live model IDs/names: AI Studio `gemini-helium` (`Gemini Helium`), Gemini Web `56fdd199312815e2` (`Helium`) | Ready for upload |
+| `3.3.0` | 2026-12-18 | Replaced Hydrogen defaults with Helium (Gemini migration + resilient matching), added paid-model access toggle per account, and improved auto-fallback | Superseded by 3.3.1 |
 | `3.2.0` | 2026-12-02 | Initial store package with presets, account switcher, 44 languages, X/Substack links, and inline-image Feedback modal | Published / Released |

@@ -6,8 +6,8 @@ Built by **Mohamed Yahia** · [LinkedIn](https://www.linkedin.com/in/myahiakhidr
 
 ## Default Configuration (Fresh Install)
 - **Language:** Prompted on first run via a searchable 44-language picker (highlighting your browser's detected language) and saved.
-- **AI Studio Preset 1:** `Gemini 4 Helium` · Thinking Level: `Low` · Google Search Grounding: `Off`
-- **Gemini Preset 1:** `Chat` mode · `4 Helium` · Thinking Level: `Low` · Tool: `None` · Personal Intelligence: `Default`
+- **AI Studio Preset 1:** `Gemini Helium` · Thinking Level: `Low` · Google Search Grounding: `Off`
+- **Gemini Preset 1:** `Chat` mode · `Helium` · Thinking Level: `Low` · Tool: `None` · Personal Intelligence: `Default`
 - **Remember Last Selection (Sticky Sync):** `Off`
 - **Show Floating Quick-Settings Pill:** `On`
 - **Auto-switch Restricted Links:** `On` (automatically tries all signed-in Google accounts with no fixed limit)
