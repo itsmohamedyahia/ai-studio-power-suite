@@ -1,6 +1,6 @@
 # AI Studio & Gemini Power Suite
 
-**AI Studio & Gemini Power Suite** is a free browser add-on that saves you repetitive setup clicks on **Google AI Studio** and **Google Gemini**—and stops shared links from breaking when you use more than one Google account. Instead of re-selecting your model, thinking level, tools, and mode on every new chat (or manually changing `/u/0/` to `/u/1/` when a link says access denied), it applies your saved presets automatically and remembers which account owns each link.
+**AI Studio & Gemini Power Suite** is a free browser add-on that saves you repetitive setup clicks on **Google AI Studio** and **Google Gemini**—and stops shared links from breaking when you use more than one Google account. Instead of re-selecting your model, thinking level, tools, and mode on every new chat (or signing out, switching profiles, or opening incognito just to get past an access-denied link), it applies your saved presets automatically and remembers which account owns each link.
 
 All settings and saved link mappings stay on your device. Nothing leaves your browser unless you voluntarily submit the optional in-app feedback form.
 
