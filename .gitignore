@@ -1,2 +1,5 @@
 ﻿# Auto-detected project rules
 node_modules/
+
+# Auto-detected project rules
+dist/

@@ -20,7 +20,7 @@
     const ACCOUNT_CACHE_MAX = 500;
     const DEFAULT_MODEL_EXCLUDE = ['imagen', 'nanobanana', 'veo', 'lyria'];
 
-    const APP_VERSION = '3.2.0';
+    const APP_VERSION = '3.3.0';
 
     const AUTHOR_INFO = {
         label: 'by Mohamed Yahia',
@@ -119,8 +119,8 @@
     const DEFAULT_AI_PRESET_1 = {
         id: 'preset-1',
         name: 'Preset 1',
-        modelName: 'Gemini 4 Hydrogen',
-        modelId: 'model-carousel-row-models/gemini-4-hydrogen',
+        modelName: 'Gemini 4 Helium',
+        modelId: 'model-carousel-row-models/gemini-4-helium',
         fallbackModels: [],
         thinkingLevel: 'Low',
         groundingMode: 'off' // 'default' | 'on' | 'off'
@@ -128,7 +128,7 @@
 
     const DEFAULT_GEMINI_MODELS = [
         { modeId: '8c46e95b1a07cecc', label: 'Auto', sublabel: 'Adapts to your needs', shortName: 'Auto', chatOnly: true, locked: false },
-        { modeId: '56fdd199312815e2', label: 'Everyday help', sublabel: '4 Hydrogen', shortName: '4 Hydrogen', chatOnly: false, locked: false },
+        { modeId: '56fdd199312815e2', label: 'Everyday help', sublabel: '4 Helium', shortName: '4 Helium', chatOnly: false, locked: false },
         { modeId: 'e6fa609c3fa255c0', label: 'Deeper analysis', sublabel: '4 Neon', shortName: '4 Neon', chatOnly: false, locked: false },
         { modeId: 'upsell_MODE_CATEGORY_ULTRA', label: 'Code & complex work', sublabel: '4 Carbon', shortName: '4 Carbon', chatOnly: false, locked: true }
     ];
@@ -150,10 +150,10 @@
         id: 'gpreset-1',
         name: 'Preset 1',
         mode: 'chat', // startup mode: 'chat' | 'task'
-        chatModelName: '4 Hydrogen',
+        chatModelName: '4 Helium',
         chatModelId: '56fdd199312815e2',
         chatFallbackModels: [],
-        taskModelName: '4 Hydrogen',
+        taskModelName: '4 Helium',
         taskModelId: '56fdd199312815e2',
         taskFallbackModels: [],
         thinkingLevel: 'Low',
@@ -175,6 +175,7 @@
         geminiPresets: [{ ...DEFAULT_GEMINI_PRESET_1 }],
         geminiTaskSwitchBehavior: 'keep', // 'keep' | 'default'
         geminiChatSwitchBehavior: 'keep', // 'keep' | 'default'
+        paidAccessAccounts: {}, // { [accountKey]: true }
         tierOverrides: {
             aistudio: {}, // { [capKey]: { [presetId]: patch } }
             gemini: {}    // { [capKey]: { [presetId]: patch } }
@@ -318,6 +319,10 @@
             fallbackModelsLabel: 'Fallback order (if restricted)',
             addFallbackOption: '+ Add fallback model…',
             restrictedTag: 'Restricted',
+            paidTag: 'Paid',
+            allowPaidTitle: 'Allow "Paid" Models on This Account',
+            allowPaidDesc: 'Enable only if this Google account has a linked paid API key or billing; otherwise Paid-badged models auto-fallback to free ones.',
+            autoFallbackNote: 'If primary & custom fallbacks are unavailable, Power Suite auto-selects an available free model without overwriting your preset.',
             scopeLabel: 'Apply edits to',
             scopeTierBtn: 'This tier only',
             scopeGlobalBtn: 'All accounts',
@@ -466,6 +471,10 @@
             fallbackModelsLabel: 'ترتيب البدائل (Fallback) عند التقييد',
             addFallbackOption: '+ إضافة موديل بديل…',
             restrictedTag: 'مقيّد',
+            paidTag: 'مدفوع',
+            allowPaidTitle: 'السماح بالموديلات المدفوعة (Paid) في هذا الحساب',
+            allowPaidDesc: 'فعّل هذا الخيار فقط إذا كان الحساب مربوطاً بمفتاح API مدفوع أو فوترة؛ وإلا سيتم التحويل تلقائياً لموديل مجاني متاح.',
+            autoFallbackNote: 'إذا كان الموديل الأساسي والبدائل غير متاحة، يتم اختيار موديل مجاني متاح تلقائياً بدون تغيير إعدادات الـ Preset.',
             scopeLabel: 'تطبيق التعديلات على',
             scopeTierBtn: 'هذه الفئة فقط',
             scopeGlobalBtn: 'كل الحسابات',
@@ -588,6 +597,10 @@
             fallbackModelsLabel: 'ترتيب البدائل (Fallback) لو مقفول',
             addFallbackOption: '+ ضيف موديل بديل…',
             restrictedTag: 'مقفول',
+            paidTag: 'مدفوع',
+            allowPaidTitle: 'اسمح بالموديلات المدفوعة (Paid) في الأكونت ده',
+            allowPaidDesc: 'شغّله بس لو الأكونت مربوط بـ API key مدفوع؛ غير كده الإضافة هتحوّل أوتوماتيك لموديل مجاني متاح.',
+            autoFallbackNote: 'لو الموديل الأساسي والبدائل مش شغالين، الإضافة بتختار موديل مجاني متاح أوتوماتيك من غير ما تبوّظ الـ Preset.',
             scopeLabel: 'طبّق التعديل على',
             scopeTierBtn: 'نفس الباقة دي بس',
             scopeGlobalBtn: 'كل الأكونتات',
@@ -5303,6 +5316,30 @@
         return out;
     }
 
+    function buildModelCandidates({ primaryId, primaryName, fallbacks, defaultId, defaultName, availableModels = [] }) {
+        const out = [];
+        const seenIds = new Set();
+        const push = (modelId, modelName, kind) => {
+            const key = modelId || modelName;
+            if (!key || seenIds.has(key)) return;
+            seenIds.add(key);
+            out.push({
+                modelId: modelId || '',
+                modelName: modelName || modelId || '',
+                kind
+            });
+        };
+        push(primaryId, primaryName, 'primary');
+        for (const fb of normalizeFallbackList(fallbacks)) {
+            push(fb.modelId, fb.modelName, 'fallback');
+        }
+        push(defaultId, defaultName, 'auto-default');
+        for (const m of availableModels) {
+            push(m.modelId, m.modelName, 'auto-available');
+        }
+        return out;
+    }
+
     function normalizeAiPreset(p, idx) {
         return {
             id: p?.id || `preset-${idx + 1}`,
@@ -5321,12 +5358,18 @@
         const legacyName = p?.modelName;
         const chatModelId = p?.chatModelId
             || (mode !== 'task' && legacyId ? legacyId : DEFAULT_GEMINI_PRESET_1.chatModelId);
-        const chatModelName = p?.chatModelName
+        const rawChatModelName = p?.chatModelName
             || (mode !== 'task' && legacyName ? legacyName : DEFAULT_GEMINI_PRESET_1.chatModelName);
+        const chatModelName = /\bhydrogen\b/i.test(rawChatModelName)
+            ? DEFAULT_GEMINI_PRESET_1.chatModelName
+            : rawChatModelName;
         const taskModelId = p?.taskModelId
             || (legacyId && legacyId !== '8c46e95b1a07cecc' ? legacyId : chatModelId !== '8c46e95b1a07cecc' ? chatModelId : DEFAULT_GEMINI_PRESET_1.taskModelId);
-        const taskModelName = p?.taskModelName
+        const rawTaskModelName = p?.taskModelName
             || (legacyId && legacyId !== '8c46e95b1a07cecc' && legacyName ? legacyName : chatModelId !== '8c46e95b1a07cecc' ? chatModelName : DEFAULT_GEMINI_PRESET_1.taskModelName);
+        const taskModelName = /\bhydrogen\b/i.test(rawTaskModelName)
+            ? DEFAULT_GEMINI_PRESET_1.taskModelName
+            : rawTaskModelName;
 
         return {
             id: p?.id || `gpreset-${idx + 1}`,
@@ -5412,6 +5455,7 @@
                         ...DEFAULT_SETTINGS,
                         presets: [{ ...DEFAULT_AI_PRESET_1 }],
                         geminiPresets: [{ ...DEFAULT_GEMINI_PRESET_1 }],
+                        paidAccessAccounts: {},
                         tierOverrides: { aistudio: {}, gemini: {} }
                     };
                 }
@@ -5457,6 +5501,9 @@
                     ? raw.geminiActivePresetId
                     : geminiPresets[0].id;
 
+                const paidAccessAccounts = raw.paidAccessAccounts && typeof raw.paidAccessAccounts === 'object'
+                    ? raw.paidAccessAccounts
+                    : {};
                 const tierOverrides = {
                     aistudio: raw.tierOverrides?.aistudio && typeof raw.tierOverrides.aistudio === 'object' ? raw.tierOverrides.aistudio : {},
                     gemini: raw.tierOverrides?.gemini && typeof raw.tierOverrides.gemini === 'object' ? raw.tierOverrides.gemini : {}
@@ -5471,6 +5518,7 @@
                     geminiActivePresetId,
                     geminiTaskSwitchBehavior: geminiTaskSwitchBehavior === 'default' ? 'default' : 'keep',
                     geminiChatSwitchBehavior: geminiChatSwitchBehavior === 'default' ? 'default' : 'keep',
+                    paidAccessAccounts,
                     tierOverrides
                 };
             } catch {
@@ -5478,6 +5526,7 @@
                     ...DEFAULT_SETTINGS,
                     presets: [{ ...DEFAULT_AI_PRESET_1 }],
                     geminiPresets: [{ ...DEFAULT_GEMINI_PRESET_1 }],
+                    paidAccessAccounts: {},
                     tierOverrides: { aistudio: {}, gemini: {} }
                 };
             }
@@ -5486,6 +5535,32 @@
             const next = { ...this.getSettings(), ...partial };
             StorageBridge.set(STORAGE_KEYS.SETTINGS, next);
             return next;
+        },
+
+        isPaidAllowedForAccount(scope = 'aistudio', accountKey = getCurrentAccountKey(scope), settings = this.getSettings()) {
+            return Boolean(settings.paidAccessAccounts?.[accountKey]);
+        },
+        setPaidAllowedForAccount(allowed, scope = 'aistudio', accountKey = getCurrentAccountKey(scope)) {
+            const s = this.getSettings();
+            const nextMap = { ...(s.paidAccessAccounts || {}) };
+            if (allowed) nextMap[accountKey] = true;
+            else delete nextMap[accountKey];
+            const nextSettings = this.saveSettings({ paidAccessAccounts: nextMap });
+            if (scope === 'aistudio') {
+                const curCapKey = this.getEffectiveCapKey('aistudio');
+                const currentModels = this.getModelsForCap('aistudio', curCapKey);
+                if (Array.isArray(currentModels) && currentModels.length > 0) {
+                    const updated = currentModels.map((m) => {
+                        if (!m.paid) return m;
+                        const hard = Boolean(m.hardRestricted || m.locked);
+                        return { ...m, restricted: hard || !allowed };
+                    });
+                    const snap = this.recordCapabilitySnapshot('aistudio', updated);
+                    const ctrl = activeController('aistudio');
+                    if (ctrl) ctrl.liveCapKey = snap ? snap.capKey : null;
+                }
+            }
+            return nextSettings;
         },
 
         // Capability registry (tracks unlocked models per capability signature)
@@ -7878,7 +7953,7 @@
                 const chipRow = el('div', { className: 'asps-fallback-row' });
                 list.forEach((fb, idx) => {
                     const live = modelsList.find((m) => getId(m) === fb.modelId);
-                    const locked = live ? isRestricted(live) : false;
+                    const locked = modelsList.length > 0 ? (!live || isRestricted(live)) : false;
                     chipRow.appendChild(el('span', {
                         className: `asps-fallback-chip${locked ? ' restricted' : ''}`,
                         title: locked ? t.restrictedTag : fb.modelName
@@ -7918,6 +7993,7 @@
                 container.appendChild(el('span', { className: 'asps-hint', textContent: t.fallbackModelsLabel }));
                 if (list.length > 0) container.appendChild(chipRow);
                 if (addable.length > 0) container.appendChild(addSelect);
+                container.appendChild(el('span', { className: 'asps-hint', textContent: t.autoFallbackNote }));
             }
 
             const closeIcon = svgEl('0 0 24 24', [
@@ -8368,7 +8444,11 @@
                     knownModels = Store.getModelsForCap('aistudio', activeCapKey);
                     selectedPill.textContent = activePreset.modelName;
                     const curLiveModel = knownModels.find((m) => m.id === activePreset.modelId);
-                    selectedRestrictedBadge.hidden = !(curLiveModel && isAiModelRestricted(curLiveModel));
+                    const isUnavailable = knownModels.length > 0 && (!curLiveModel || isAiModelRestricted(curLiveModel));
+                    selectedRestrictedBadge.textContent = (curLiveModel?.paid && !Store.isPaidAllowedForAccount('aistudio'))
+                        ? `${t.paidTag} · ${t.restrictedTag}`
+                        : t.restrictedTag;
+                    selectedRestrictedBadge.hidden = !isUnavailable;
                     renderFallbackEditor(aiFallbackWrap, knownModels, activePreset.fallbackModels, activePreset.modelId, {
                         allowChatOnly: true,
                         isGemini: false,
@@ -8472,7 +8552,14 @@
                     }, [
                         el('span', { className: 'asps-opt-head' }, [
                             el('span', { className: 'asps-opt-name', textContent: m.name }),
-                            restricted ? el('span', { className: 'asps-badge-locked', textContent: t.restrictedTag }) : null
+                            restricted
+                                ? el('span', {
+                                    className: 'asps-badge-locked',
+                                    textContent: (m.paid && !Store.isPaidAllowedForAccount('aistudio'))
+                                        ? `${t.paidTag} · ${t.restrictedTag}`
+                                        : t.restrictedTag
+                                })
+                                : null
                         ]),
                         el('span', { className: 'asps-opt-code', textContent: m.code })
                     ]);
@@ -8695,6 +8782,27 @@
                         thinkingSelect
                     ]),
                     groundingRow,
+                    (() => {
+                        const paidInput = el('input', {
+                            type: 'checkbox',
+                            className: 'asps-switch',
+                            checked: Store.isPaidAllowedForAccount('aistudio'),
+                            onChange: () => {
+                                settings = Store.setPaidAllowedForAccount(paidInput.checked, 'aistudio');
+                                activeCapKey = Store.getEffectiveCapKey('aistudio');
+                                syncPresetEditor();
+                                filteredModels = [...knownModels];
+                                if (dropdownOpen) renderModelList(filteredModels);
+                            }
+                        });
+                        return el('label', { className: 'asps-toggle-row' }, [
+                            el('span', { className: 'asps-toggle-text' }, [
+                                el('span', { className: 'asps-toggle-title', textContent: t.allowPaidTitle }),
+                                el('span', { className: 'asps-toggle-desc', textContent: t.allowPaidDesc })
+                            ]),
+                            paidInput
+                        ]);
+                    })(),
                     makeToggle(t.stickyTitle, t.stickyDesc, 'stickySync'),
                     makeToggle(t.showLauncherTitle, t.showLauncherDesc, 'showLauncher', () => UI.mountLauncher())
                 ]);
@@ -9695,6 +9803,7 @@
         isApplying: false,
         thinkingRecheckTimer: null,
         lastUrl: location.href,
+        lastAccountIndex: getAccountIndexFromPath(),
         liveCapKey: null,
 
         isExistingChat() {
@@ -9920,26 +10029,67 @@
         findModelMenuItem(menu, modelId, modelName) {
             const items = Array.from(menu.querySelectorAll('gem-menu-item[role="menuitemradio"]'))
                 .filter((item) => !item.closest('.submenu-container'));
+            const nameLower = (modelName || '').toLowerCase().trim();
+            const norm = nameLower.replace(/^4\s+/, '').trim();
             if (modelId) {
                 const byId = items.find((item) => item.getAttribute('data-mode-id') === modelId);
-                if (byId) return byId;
+                if (byId) {
+                    const byIdSub = byId.querySelector('.sublabel')?.textContent?.trim().toLowerCase() || '';
+                    if (!norm || !byIdSub || byIdSub === nameLower || byIdSub.includes(norm)) {
+                        return byId;
+                    }
+                }
             }
-            const norm = (modelName || '').toLowerCase().replace(/^4\s+/, '').trim();
-            return items.find((item) => {
+            const byName = items.find((item) => {
                 const lbl = item.querySelector('.label')?.textContent?.trim().toLowerCase() || '';
                 const sub = item.querySelector('.sublabel')?.textContent?.trim().toLowerCase() || '';
-                return sub === (modelName || '').toLowerCase() || (norm && sub.includes(norm)) || lbl === (modelName || '').toLowerCase();
-            }) || null;
+                return sub === nameLower || (norm && sub.includes(norm)) || lbl === nameLower;
+            });
+            if (byName) return byName;
+            if (modelId) {
+                return items.find((item) => item.getAttribute('data-mode-id') === modelId) || null;
+            }
+            return null;
         },
 
-        resolveTargetModel(menu, primaryId, primaryName, fallbackModels = []) {
-            const candidates = [
-                { modelId: primaryId, modelName: primaryName },
-                ...normalizeFallbackList(fallbackModels)
-            ].filter((c) => c.modelId || c.modelName);
+        resolveTargetModel(menu, primaryId, primaryName, fallbackModels = [], currentMode = 'chat') {
+            const menuItems = Array.from(menu.querySelectorAll('gem-menu-item[role="menuitemradio"]'))
+                .filter((item) => !item.closest('.submenu-container'));
+            const availableModels = menuItems
+                .filter((item) => !this.isMenuItemLocked(item))
+                .map((item) => {
+                    const modeId = item.getAttribute('data-mode-id') || '';
+                    const label = item.querySelector('.label')?.textContent?.trim() || '';
+                    const sublabel = item.querySelector('.sublabel')?.textContent?.trim() || '';
+                    const isAuto = label.toLowerCase() === 'auto';
+                    return {
+                        modelId: modeId,
+                        modelName: isAuto ? label : (sublabel || label),
+                        isAuto
+                    };
+                })
+                .filter((m) => m.modelId && (currentMode !== 'task' || !m.isAuto))
+                .sort((a, b) => (a.isAuto ? 1 : 0) - (b.isAuto ? 1 : 0));
+
+            const defaultId = currentMode === 'task'
+                ? DEFAULT_GEMINI_PRESET_1.taskModelId
+                : DEFAULT_GEMINI_PRESET_1.chatModelId;
+            const defaultName = currentMode === 'task'
+                ? DEFAULT_GEMINI_PRESET_1.taskModelName
+                : DEFAULT_GEMINI_PRESET_1.chatModelName;
+
+            const candidates = buildModelCandidates({
+                primaryId,
+                primaryName,
+                fallbacks: fallbackModels,
+                defaultId,
+                defaultName,
+                availableModels
+            });
 
             for (let i = 0; i < candidates.length; i++) {
                 const c = candidates[i];
+                if (currentMode === 'task' && c.modelName.toLowerCase() === 'auto') continue;
                 const item = this.findModelMenuItem(menu, c.modelId, c.modelName);
                 if (item && !this.isMenuItemLocked(item)) {
                     return {
@@ -9978,7 +10128,7 @@
                 }
             }
 
-            const resolved = this.resolveTargetModel(menu, targetPrimary?.modelId, targetPrimary?.modelName, targetFallbacks);
+            const resolved = this.resolveTargetModel(menu, targetPrimary?.modelId, targetPrimary?.modelName, targetFallbacks, currentMode);
             let needReopen = false;
             let modelApplied = false;
 
@@ -10322,7 +10472,15 @@
         },
 
         onRouteChange() {
-            if (location.href === this.lastUrl) return;
+            const curAccount = getAccountIndexFromPath();
+            const accountChanged = curAccount !== this.lastAccountIndex;
+            if (accountChanged) {
+                this.lastAccountIndex = curAccount;
+                this.liveCapKey = null;
+                this.sessionConfigured = false;
+                this.userOverrodeSession = false;
+            }
+            if (!accountChanged && location.href === this.lastUrl) return;
             this.lastUrl = location.href;
             if (this.isNewChatUrl()) {
                 this.sessionConfigured = false;
@@ -10423,8 +10581,10 @@
         isApplying: false,
         thinkingRecheckTimer: null,
         lastUrl: location.href,
+        lastAccountIndex: getAccountIndexFromPath(),
         lastModelSlug: null,
         liveCapKey: null,
+        runtimeBlockedIds: new Set(),
 
         isOldChat() {
             const path = location.pathname;
@@ -10460,25 +10620,88 @@
             }
             if (targetName) {
                 const normTarget = targetName.trim().toLowerCase();
+                const titleText = modelBtn?.querySelector('.model-title-text, .name')?.textContent?.trim().toLowerCase();
+                if (titleText && titleText === normTarget) return true;
                 const lines = rawText.split('\n').map((s) => s.trim().toLowerCase()).filter(Boolean);
                 if (lines.includes(normTarget)) return true;
             }
             return false;
         },
 
-        isCarouselBtnRestricted(btn) {
+        hasCarouselPaidBadge(btn) {
+            if (!btn) return false;
+            const row = btn.closest('ms-model-carousel-row') || btn;
+            if (row.querySelector('.paid-badge, .billing-badge, [data-test-id*="paid" i], [class*="paid-badge" i], [class*="paid_badge" i]')) {
+                return true;
+            }
+            const candidates = row.querySelectorAll('span, div, mat-chip, [class*="badge" i], [class*="chip" i], [class*="tag" i], [class*="pill" i]');
+            for (const node of candidates) {
+                if (node.closest('.model-title-text, .model-subtitle, .model-description')) continue;
+                if (node.children.length > 2) continue;
+                const raw = (node.textContent || '').replace(/[•·\u2022]/g, ' ').trim().toLowerCase();
+                if (raw === 'paid' || raw === 'paid only' || raw === 'requires billing') return true;
+                const aria = (node.getAttribute('aria-label') || '').trim().toLowerCase();
+                if (/\bpaid\b/.test(aria) && !/\binput\b|\boutput\b/.test(aria)) return true;
+            }
+            return false;
+        },
+
+        isCarouselDeprecated(btn) {
+            if (!btn) return false;
+            const row = btn.closest('ms-model-carousel-row') || btn;
+            const warnEl = row.querySelector('[class*="deprecat" i], [class*="warning" i], mat-icon[fonticon="warning"], mat-icon[fonticon="warning_amber"]');
+            if (warnEl) return true;
+            const nodes = row.querySelectorAll('span, div, p');
+            for (const node of nodes) {
+                if (node.closest('.model-title-text, .model-subtitle, .model-description')) continue;
+                if (node.children.length > 3) continue;
+                const txt = (node.textContent || '').trim();
+                if (/\bdeprecated\b|\bwill be removed\b/i.test(txt)) return true;
+            }
+            return false;
+        },
+
+        isCarouselBtnRestricted(btn, { includePaid = !Store.isPaidAllowedForAccount('aistudio') } = {}) {
             if (!btn) return true;
+            if (btn.id && this.runtimeBlockedIds.has(btn.id)) return true;
             if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return true;
             const row = btn.closest('ms-model-carousel-row') || btn;
             if (row.getAttribute('aria-disabled') === 'true') return true;
             if (row.matches('[class*="locked"], [class*="restricted"]')) return true;
-            return Boolean(row.querySelector(
-                'mat-icon[fonticon="lock"], mat-icon[fonticon="lock_outline"], mat-icon[data-mat-icon-name="lock"], [data-test-id*="lock"], [class*="locked"], [class*="restricted"], .paid-badge, .billing-badge'
+            const hasLock = Boolean(row.querySelector(
+                'mat-icon[fonticon="lock"], mat-icon[fonticon="lock_outline"], mat-icon[data-mat-icon-name="lock"], [data-test-id*="lock"], [class*="locked"], [class*="restricted"]'
             ));
+            if (hasLock) return true;
+            return includePaid && this.hasCarouselPaidBadge(btn);
+        },
+
+        hasAiStudioUnavailableGate() {
+            const dialogs = Array.from(document.querySelectorAll('mat-dialog-container, .mat-mdc-dialog-surface, [role="dialog"], [role="alertdialog"]'));
+            if (dialogs.some((d) => isElementVisible(d) && !d.closest('#asps-shadow-host') && !d.querySelector('ms-model-carousel'))) {
+                return true;
+            }
+            const snackbars = Array.from(document.querySelectorAll('mat-snack-bar-container, .mat-mdc-snack-bar-container'));
+            for (const sb of snackbars) {
+                if (!isElementVisible(sb)) continue;
+                const txt = (sb.textContent || '').trim();
+                if (/(link.*api\s*key|billing|paid\s*(tier|model|plan)|upgrade|not\s*available|unavailable|restricted|permission|no\s*longer\s*available)/i.test(txt)) {
+                    return true;
+                }
+            }
+            const scopedAreas = document.querySelectorAll('ms-prompt-input-wrapper, ms-run-button, ms-model-selector, ms-chunk-editor, [role="alert"]');
+            for (const area of scopedAreas) {
+                if (!isElementVisible(area) || area.closest('ms-navbar, nav, #asps-shadow-host')) continue;
+                const txt = (area.textContent || '').trim();
+                if (/(link\s+(an?\s+)?(paid\s+)?api\s*key|set\s*up\s*billing|upgrade\s+to\s+google\s+ai|model\s+(is\s+)?(not\s+available|unavailable|deprecated\s+and\s+removed)|access\s+restricted)/i.test(txt)) {
+                    return true;
+                }
+            }
+            return false;
         },
 
         readModelsFromCarousel(carousel) {
             if (!carousel) return [];
+            const allowPaid = Store.isPaidAllowedForAccount('aistudio');
             const rows = Array.from(carousel.querySelectorAll('ms-model-carousel-row button.content-button'));
             const models = rows.map((btn) => {
                 const name = btn.querySelector('.model-title-text')?.textContent?.trim();
@@ -10486,11 +10709,17 @@
                 if (!name || !code) return null;
                 const lower = name.toLowerCase();
                 if (DEFAULT_MODEL_EXCLUDE.some((ex) => lower.includes(ex))) return null;
+                const hardRestricted = this.isCarouselBtnRestricted(btn, { includePaid: false });
+                const paid = this.hasCarouselPaidBadge(btn);
+                const deprecated = this.isCarouselDeprecated(btn);
                 return {
                     id: btn.id,
                     name,
                     code,
-                    restricted: this.isCarouselBtnRestricted(btn)
+                    paid,
+                    deprecated,
+                    hardRestricted,
+                    restricted: hardRestricted || (paid && !allowPaid)
                 };
             }).filter(Boolean);
             if (models.length > 0) {
@@ -10502,13 +10731,14 @@
 
         markModelRestricted(modelId) {
             if (!modelId) return;
+            this.runtimeBlockedIds.add(modelId);
             const models = Store.getModelsForCap('aistudio', this.liveCapKey);
             if (!models || models.length === 0) return;
             let changed = false;
             const updated = models.map((m) => {
-                if (m.id === modelId && !m.restricted) {
+                if (m.id === modelId && (!m.restricted || !m.hardRestricted)) {
                     changed = true;
-                    return { ...m, restricted: true };
+                    return { ...m, hardRestricted: true, restricted: true };
                 }
                 return m;
             });
@@ -10529,7 +10759,9 @@
                 closeBtn.click();
                 return;
             }
-            pressEscape();
+            if (document.querySelector('ms-model-carousel, .mat-mdc-select-panel, mat-dialog-container, .mat-mdc-dialog-surface')) {
+                pressEscape();
+            }
         },
 
         async switchCarouselCategory(carousel, labelName) {
@@ -10571,16 +10803,15 @@
             targetBtn.click();
             await delay(550);
 
-            const hasBlockingModal = Array.from(document.querySelectorAll('mat-dialog-container, .mat-mdc-dialog-surface'))
-                .some((d) => !d.querySelector('ms-model-carousel'));
+            const hasGate = this.hasAiStudioUnavailableGate();
             const afterSlug = this.getModelSlugFromUrl();
             const afterText = document.querySelector('ms-model-selector button')?.textContent?.trim() || '';
 
             const switchedToTarget = (targetSlug && afterSlug)
                 ? afterSlug === targetSlug
-                : (!hasBlockingModal && (this.isCurrentModel(document.querySelector('ms-model-selector button'), modelId, modelName) || afterSlug !== beforeSlug || afterText !== beforeText));
+                : (!hasGate && (this.isCurrentModel(document.querySelector('ms-model-selector button'), modelId, modelName) || afterSlug !== beforeSlug || afterText !== beforeText));
 
-            if (hasBlockingModal || !switchedToTarget) {
+            if (hasGate || !switchedToTarget) {
                 this.closeOverlays();
                 this.markModelRestricted(modelId);
                 return { ok: false, reason: 'restricted' };
@@ -10588,7 +10819,7 @@
             return { ok: true };
         },
 
-        async scrapeModels() {
+        async scrapeModels({ keepOpen = false } = {}) {
             if (this.isScanning) return [];
             const selectorBtn = document.querySelector('ms-model-selector button');
             if (!selectorBtn) return [];
@@ -10606,7 +10837,7 @@
             await delay(200);
 
             const models = this.readModelsFromCarousel(carousel);
-            if (opened) {
+            if (opened && !keepOpen) {
                 this.closeOverlays();
                 await waitForCondition(() => !document.querySelector('ms-model-carousel'), 800);
             }
@@ -10818,10 +11049,10 @@
             }
         },
 
-        async applyThinkingLevel(targetLevel, force = false) {
+        async applyThinkingLevel(targetLevel, force = false, { fallbackToDefault = false } = {}) {
             const thinkingSelect = await waitForElement('mat-select[aria-label="Thinking Level"]', 5000);
             if (!thinkingSelect || thinkingSelect.getAttribute('aria-disabled') === 'true' || (!force && this.userOverrodeSession) || this.isScanning) {
-                return false;
+                return { ok: false, appliedLevel: null };
             }
 
             const readCurrent = () =>
@@ -10832,12 +11063,12 @@
             const needLevelsLearned = curModelId && (!knownMap[curModelId] || knownMap[curModelId].length === 0);
 
             if (!needLevelsLearned && readCurrent().toLowerCase() === targetLevel.toLowerCase()) {
-                return true;
+                return { ok: true, appliedLevel: readCurrent() || targetLevel };
             }
 
             thinkingSelect.click();
             const panel = await waitForElement('.mat-mdc-select-panel', 2000);
-            if (!panel) return false;
+            if (!panel) return { ok: false, appliedLevel: null };
 
             await delay(60);
             const options = Array.from(document.querySelectorAll('.mat-mdc-select-panel mat-option'));
@@ -10852,25 +11083,41 @@
             const normTarget = targetLevel.trim().toLowerCase();
             if (readCurrent().toLowerCase() === normTarget) {
                 this.closeOverlays();
-                return true;
+                return { ok: true, appliedLevel: readCurrent() || targetLevel };
             }
 
             const exact = options.find((o) => o.textContent.trim().toLowerCase() === normTarget)
                 || options.find((o) => o.textContent.trim().toLowerCase().includes(normTarget));
 
-            if (exact) {
-                if (exact.getAttribute('aria-disabled') === 'true') {
-                    this.closeOverlays();
-                    UI.showToast(Store.t().toastOptionRestricted(targetLevel));
-                    return false;
-                }
+            if (exact && exact.getAttribute('aria-disabled') !== 'true') {
+                const chosenLabel = exact.textContent.trim();
                 exact.click();
                 await delay(300);
-                return true;
+                return { ok: true, appliedLevel: chosenLabel };
+            }
+
+            if (fallbackToDefault && enabledOptions.length > 0) {
+                const defaultNorm = DEFAULT_AI_PRESET_1.thinkingLevel.toLowerCase();
+                const fallbackOpt = enabledOptions.find((o) => o.textContent.trim().toLowerCase() === defaultNorm)
+                    || enabledOptions[0];
+                const chosenLabel = fallbackOpt.textContent.trim();
+                if (readCurrent().toLowerCase() !== chosenLabel.toLowerCase()) {
+                    fallbackOpt.click();
+                    await delay(300);
+                } else {
+                    this.closeOverlays();
+                }
+                return { ok: true, appliedLevel: chosenLabel };
+            }
+
+            if (exact && exact.getAttribute('aria-disabled') === 'true') {
+                this.closeOverlays();
+                UI.showToast(Store.t().toastOptionRestricted(targetLevel));
+                return { ok: false, appliedLevel: null };
             }
 
             this.closeOverlays();
-            return false;
+            return { ok: false, appliedLevel: null };
         },
 
         async applyNow(force = false) {
@@ -10878,7 +11125,7 @@
             let preset = Store.getActivePreset('aistudio', settings);
             if (!settings.enableDefaults || this.isScanning || this.isApplying) return;
             if (!force && (this.sessionConfigured || this.userOverrodeSession)) return;
-            if (!force && (this.isOldChat() || this.hasDifferentUrlModel(preset))) {
+            if (!force && this.isOldChat()) {
                 this.sessionConfigured = true;
                 return;
             }
@@ -10897,17 +11144,39 @@
 
                 if (Store.getModelsForCap('aistudio', this.liveCapKey).length === 0 || !this.liveCapKey) {
                     const prevCap = this.liveCapKey;
-                    await this.scrapeModels();
+                    await this.scrapeModels({ keepOpen: true });
                     if (this.liveCapKey && this.liveCapKey !== prevCap) {
                         preset = Store.getActivePreset('aistudio', settings, this.liveCapKey);
                     }
                 }
 
                 const knownList = Store.getModelsForCap('aistudio', this.liveCapKey);
-                const candidates = [
-                    { modelId: preset.modelId, modelName: preset.modelName },
-                    ...normalizeFallbackList(preset.fallbackModels)
-                ].filter((c) => c.modelId || c.modelName);
+                if (!force && this.hasDifferentUrlModel(preset)) {
+                    const urlModelId = this.getModelIdFromUrl();
+                    const urlMeta = urlModelId ? knownList.find((m) => m.id === urlModelId) : null;
+                    if (urlMeta && !isAiModelRestricted(urlMeta) && !this.hasAiStudioUnavailableGate()) {
+                        this.sessionConfigured = true;
+                        return;
+                    }
+                }
+
+                const autoAvailable = knownList
+                    .filter((m) => !isAiModelRestricted(m))
+                    .sort((a, b) => {
+                        const aScore = (a.deprecated ? 2 : 0) + (a.paid ? 1 : 0);
+                        const bScore = (b.deprecated ? 2 : 0) + (b.paid ? 1 : 0);
+                        return aScore - bScore;
+                    })
+                    .map((m) => ({ modelId: m.id, modelName: m.name }));
+
+                const candidates = buildModelCandidates({
+                    primaryId: preset.modelId,
+                    primaryName: preset.modelName,
+                    fallbacks: preset.fallbackModels,
+                    defaultId: DEFAULT_AI_PRESET_1.modelId,
+                    defaultName: DEFAULT_AI_PRESET_1.modelName,
+                    availableModels: autoAvailable
+                });
 
                 let appliedCandidate = null;
                 let fellBackFrom = null;
@@ -10916,15 +11185,37 @@
                     const c = candidates[i];
                     const knownMeta = knownList.find((m) => m.id === c.modelId);
                     if (knownMeta && isAiModelRestricted(knownMeta)) continue;
+                    if (knownList.length > 0 && !knownMeta && c.kind !== 'primary' && c.kind !== 'fallback') continue;
 
                     if (this.isCurrentModel(modelBtn, c.modelId, c.modelName)) {
-                        appliedCandidate = c;
-                        if (i > 0) fellBackFrom = preset.modelName;
-                        break;
+                        if (knownMeta && !isAiModelRestricted(knownMeta) && !this.hasAiStudioUnavailableGate()) {
+                            appliedCandidate = c;
+                            if (i > 0) fellBackFrom = preset.modelName;
+                            break;
+                        }
+                        // If not in Gemini tab list (e.g. non-Gemini model or removed model), verify in carousel
+                        let verifyCarousel = document.querySelector('ms-model-carousel');
+                        if (!verifyCarousel) {
+                            modelBtn.click();
+                            verifyCarousel = await waitForElement('ms-model-carousel', 2500);
+                        }
+                        if (verifyCarousel) {
+                            const rowBtn = await this.findCarouselRowBtn(verifyCarousel, c.modelId);
+                            if (rowBtn && !this.isCarouselBtnRestricted(rowBtn) && !this.hasAiStudioUnavailableGate()) {
+                                appliedCandidate = c;
+                                if (i > 0) fellBackFrom = preset.modelName;
+                                break;
+                            }
+                            if (rowBtn) this.markModelRestricted(c.modelId);
+                        }
+                        continue;
                     }
 
-                    modelBtn.click();
-                    const carousel = await waitForElement('ms-model-carousel', 2500);
+                    let carousel = document.querySelector('ms-model-carousel');
+                    if (!carousel) {
+                        modelBtn.click();
+                        carousel = await waitForElement('ms-model-carousel', 2500);
+                    }
                     if (!carousel) break;
 
                     this.readModelsFromCarousel(carousel);
@@ -10939,6 +11230,11 @@
                     }
                 }
 
+                if (document.querySelector('ms-model-carousel')) {
+                    this.closeOverlays();
+                    await waitForCondition(() => !document.querySelector('ms-model-carousel'), 600);
+                }
+
                 if (!appliedCandidate && candidates.length > 0) {
                     modelAllowed = false;
                     UI.showToast(Store.t().toastModelRestrictedKeep(preset.modelName));
@@ -10947,16 +11243,20 @@
                 }
 
                 if (modelAllowed && preset.thinkingLevel && (force || !this.userOverrodeSession)) {
-                    configuredOk = await this.applyThinkingLevel(preset.thinkingLevel, force);
-                    if (configuredOk) {
+                    const useFallbackLevel = Boolean(fellBackFrom);
+                    const tlRes = await this.applyThinkingLevel(preset.thinkingLevel, force, {
+                        fallbackToDefault: useFallbackLevel
+                    });
+                    configuredOk = tlRes.ok;
+                    const expectedLevel = tlRes.appliedLevel || preset.thinkingLevel;
+                    if (configuredOk && expectedLevel) {
                         if (this.thinkingRecheckTimer) clearTimeout(this.thinkingRecheckTimer);
                         this.thinkingRecheckTimer = setTimeout(() => {
                             this.thinkingRecheckTimer = null;
-                            const latestPreset = Store.getActivePreset('aistudio');
                             if (!this.isApplying && !this.userOverrodeSession && !this.isScanning && !this.isOldChat()) {
                                 const sel = document.querySelector('mat-select[aria-label="Thinking Level"] .mat-mdc-select-value-text');
-                                if (sel && sel.textContent.trim().toLowerCase() !== latestPreset.thinkingLevel.toLowerCase()) {
-                                    this.applyThinkingLevel(latestPreset.thinkingLevel, false);
+                                if (sel && sel.textContent.trim().toLowerCase() !== expectedLevel.toLowerCase()) {
+                                    this.applyThinkingLevel(expectedLevel, false, { fallbackToDefault: useFallbackLevel });
                                 }
                             }
                         }, 900);
@@ -10974,9 +11274,19 @@
         },
 
         onRouteChange() {
-            if (location.href === this.lastUrl) return;
+            const curAccount = getAccountIndexFromPath();
+            const accountChanged = curAccount !== this.lastAccountIndex;
+            if (accountChanged) {
+                this.lastAccountIndex = curAccount;
+                this.liveCapKey = null;
+                this.runtimeBlockedIds.clear();
+                this.lastModelSlug = null;
+                this.sessionConfigured = false;
+                this.userOverrodeSession = false;
+            }
+            if (!accountChanged && location.href === this.lastUrl) return;
             const currentSlug = this.getModelSlugFromUrl();
-            if (this.lastModelSlug && currentSlug && this.lastModelSlug !== currentSlug) {
+            if (!accountChanged && this.lastModelSlug && currentSlug && this.lastModelSlug !== currentSlug) {
                 this.userOverrodeSession = true;
                 this.sessionConfigured = true;
             }
@@ -10984,7 +11294,7 @@
             this.lastModelSlug = currentSlug;
 
             const active = Store.getActivePreset('aistudio');
-            if (!this.isOldChat() && !this.hasDifferentUrlModel(active) && !this.isScanning) {
+            if (!this.isOldChat() && (accountChanged || !this.hasDifferentUrlModel(active)) && !this.isScanning) {
                 this.sessionConfigured = false;
                 this.userOverrodeSession = false;
                 setTimeout(() => this.applyNow(false), 450);

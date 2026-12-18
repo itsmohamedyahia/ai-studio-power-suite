@@ -18,7 +18,7 @@ fs.writeFileSync(userscriptOut, header + core, 'utf8');
 const baseManifest = {
     manifest_version: 3,
     name: 'AI Studio & Gemini Power Suite',
-    version: '3.2.0',
+    version: '3.3.0',
     description: 'Presets (model, thinking level, Grounding / Gemini tools & Chat/Task mode), account switcher, and 44-language UI.',
     author: 'Mohamed Yahia',
     homepage_url: 'https://github.com/itsmohamedyahia',

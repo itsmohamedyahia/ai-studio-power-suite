@@ -1,6 +1,6 @@
 # Chrome Web Store & Firefox AMO Listing — AI Studio & Gemini Power Suite
 
-> Last Updated: 2026-12-02
+> Last Updated: 2026-12-18
 
 ## Store Listing
 
@@ -36,7 +36,7 @@ All presets, language choices, and cached account-link mappings stay locally on 
 SUPPORT
 Use the Feedback button inside the settings modal or email reachmyk@gmail.com.
 
-Version 3.2.0 — Added in-modal Feedback form with inline screenshot support and updated social links.
+Version 3.3.0 — Replaced default Hydrogen model with Helium (plus automatic migration on Gemini Web and resilient name-first matching), added paid-model access toggle per account, and improved auto-fallback to available free models.
 ```
 
 **Category** `[REQUIRED]`
@@ -103,8 +103,8 @@ Version 3.2.0 — Added in-modal Feedback form with inline screenshot support an
 - **CWS Item ID:** `lhbcflnkmgccnfcpaiikcadlnibglofa` (`https://chrome.google.com/webstore/detail/lhbcflnkmgccnfcpaiikcadlnibglofa`)
 - **Support / Contact Email:** `reachmyk@gmail.com`
 - **Homepage URL:** `https://github.com/itsmohamedyahia`
-- **Chrome Package:** `dist/ai-studio-power-suite-chrome-v3.2.0.zip`
-- **Firefox Package:** `dist/ai-studio-power-suite-firefox-v3.2.0.zip`
+- **Chrome Package:** `dist/ai-studio-power-suite-chrome-v3.3.0.zip`
+- **Firefox Package:** `dist/ai-studio-power-suite-firefox-v3.3.0.zip`
 - **Firefox Add-on ID:** `ai-studio-power-suite@myahia.dev`
 - **Firefox AMO Listing:** `https://addons.mozilla.org/en-US/firefox/addon/ai-studio-gemini-power-suite/` (Submitted — `Awaiting Review`)
 - **Firefox Source Code Note:** If AMO asks for source code during review, upload a zip of `src/` + `scripts/build.mjs` + `package.json` with build command `node scripts/build.mjs`.
@@ -115,4 +115,5 @@ Version 3.2.0 — Added in-modal Feedback form with inline screenshot support an
 
 | Version | Date | Changes | Status |
 | :--- | :--- | :--- | :--- |
-| `3.2.0` | 2026-12-02 | Initial store package with presets, account switcher, 44 languages, X/Substack links, and inline-image Feedback modal | Ready for upload |
+| `3.3.0` | 2026-12-18 | Replaced Hydrogen defaults with Helium (Gemini migration + resilient matching), added paid-model access toggle per account, and improved auto-fallback | Ready for upload |
+| `3.2.0` | 2026-12-02 | Initial store package with presets, account switcher, 44 languages, X/Substack links, and inline-image Feedback modal | Published / Released |

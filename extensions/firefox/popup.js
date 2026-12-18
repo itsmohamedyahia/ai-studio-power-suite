@@ -7,8 +7,8 @@
     const DEFAULT_AI_PRESET = {
         id: 'preset-1',
         name: 'Preset 1',
-        modelName: 'Gemini 4 Hydrogen',
-        modelId: 'model-carousel-row-models/gemini-4-hydrogen',
+        modelName: 'Gemini 4 Helium',
+        modelId: 'model-carousel-row-models/gemini-4-helium',
         thinkingLevel: 'Low',
         groundingMode: 'off'
     };
@@ -17,9 +17,9 @@
         id: 'gpreset-1',
         name: 'Preset 1',
         mode: 'chat',
-        chatModelName: '4 Hydrogen',
+        chatModelName: '4 Helium',
         chatModelId: '56fdd199312815e2',
-        taskModelName: '4 Hydrogen',
+        taskModelName: '4 Helium',
         taskModelId: '56fdd199312815e2',
         thinkingLevel: 'Low',
         tool: 'none',
