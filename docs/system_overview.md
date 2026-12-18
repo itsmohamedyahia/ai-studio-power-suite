@@ -1,6 +1,6 @@
 # System Overview
 
-AI Studio & Gemini Power Suite is a browser helper (available as a Chrome extension, a Firefox extension, and a Tampermonkey userscript) that remembers your preferred model, thinking level, tools, and startup mode on Google AI Studio and Google Gemini, and automatically switches Google accounts when a shared link opens under the wrong profile. All settings and saved account mappings stay on your device unless you voluntarily submit the built-in feedback form.
+AI Studio & Gemini Power Suite is a browser helper (available as a Chrome extension, a Firefox extension, and a Tampermonkey userscript) that remembers your preferred model, thinking level, tools, and startup mode on Google AI Studio and Google Gemini, and automatically switches Google accounts when a saved or bookmarked private chat opens under the wrong profile. All settings and saved account mappings stay on your device unless you voluntarily submit the built-in feedback form.
 
 ## Big-Picture Architecture
 
@@ -30,7 +30,7 @@ flowchart LR
 | Open a new AI Studio or Gemini chat | The on-page assistant identifies your account's unlocked model tier, blends any tier-specific overrides onto the active preset, and applies the model, thinking level, and tools (falling back to an available free model if needed) |
 | Edit a preset with "This tier only" selected | The change is saved as an override for accounts with that exact unlocked model set, leaving other tiers untouched |
 | Click the browser toolbar icon | The popup reads the active tab's current tier (or the last recorded tier for your account) and merges tier overrides before showing each preset—matching the floating pill |
-| Open a shared link that shows access denied | The assistant tries your other signed-in Google profiles in order and remembers the working profile for that link |
+| Open a saved private chat link that shows access denied | The assistant tries your other signed-in Google profiles in order and remembers the working profile for that link |
 
 ## Where to Look When Something Stops Working
 
