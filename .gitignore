@@ -3,3 +3,6 @@ node_modules/
 
 # Auto-detected project rules
 dist/
+.env
+.env.*
+!.env.example
